@@ -1,0 +1,300 @@
+---
+title: "Interference and the Economic Consequences of the Cuban Revolution"
+subtitle: "Technical report"
+date: "30 December 2026"
+bibliography: references.bib
+link-citations: true
+output:
+  bookdown::pdf_document2: {toc: true, toc_depth: 1, number_sections: true, latex_engine: xelatex}
+  bookdown::html_document2: {toc: true, toc_float: true, number_sections: true, self_contained: true}
+geometry: margin=1in
+fontsize: 11pt
+header-includes:
+  - \usepackage{booktabs}
+  - \usepackage{float}
+  - \floatplacement{figure}{htbp}
+  - \renewcommand{\topfraction}{.9}
+  - \renewcommand{\bottomfraction}{.8}
+  - \renewcommand{\textfraction}{.08}
+  - \renewcommand{\floatpagefraction}{.75}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE, fig.align = "center", out.width = "88%")
+library(dplyr); library(tidyr); library(readr); library(knitr); library(kableExtra)
+T <- function(n) read_csv(paste0("../output/tables/", n, ".csv"), show_col_types = FALSE)
+f <- function(x, d = 1) formatC(x, format = "f", digits = d, big.mark = ",")
+tab <- function(x, cap, align = NULL, size = 9, ...) kbl(x, booktabs = TRUE, caption = cap, linesep = "", align = align, ...) |> kable_styling(font_size = size, latex_options = c("HOLD_position"), full_width = FALSE)
+figp <- function(n) paste0("../output/figures/", n, if (is_latex_output()) ".pdf" else ".png")
+t01 <- T("T01_replication_gdp"); t03 <- T("T03_leave_one_out"); t11 <- T("T11_L1_bounds"); t14 <- T("T14_full_method_original_pool"); t15 <- T("T15_period_average_L1"); t16 <- T("T16_breakdown"); t20 <- T("T20_calibration_country"); t21 <- T("T21_calibration_aggregate"); t22 <- T("T22_negative_channel"); t23 <- T("T23_alternative_scm"); t30 <- T("T30_embargo_selected"); t31 <- T("T31_inclusive_scm"); t32 <- T("T32_exposure_radius"); t07 <- T("T07_exposure_mappings"); t09 <- T("T09_psi_auxiliary_pool"); t06 <- T("T06_exposure_measures"); t27b <- T("T27b_embargo_recomputed"); t28 <- T("T28_trade_gdp_coherence"); t01b <- T("T01b_pvalues")
+bk <- function(S, y, ph, v = "s_pct_of_unexposed") t16[[v]][t16$set == S & t16$year == y & t16$share_explained == ph]
+l1 <- function(fl, y, m = "E5", v = "share_explained_max") t11[[v]][startsWith(t11$floor, fl) & t11$mapping == m & t11$year == y]
+ag <- function(sc, y, v = "share") t21[[v]][t21$scenario == sc & t21$year == y]
+alt <- function(p, v, s = "level") t23[[v]][t23$pool == p & t23$scale == s]
+ALL <- "All positive-weight donors"
+```
+
+# Summary {-}
+
+@bastos2026 estimate that Cuban GDP per capita stood 48.3% below its synthetic control in 1972 and 44.3% below in 1989. The synthetic control places 52.2% of its weight on Brazil and 25.0% on Bolivia. If the Revolution raised income in these donors, through sugar quotas reassigned from Cuba or through US aid, the estimate overstates the loss. This report measures how large that overstatement could be.
+
+1. **The estimates replicate.** Weights, paths and leave-one-out results match the authors' stored output to rounding.
+2. **The average spillover is not credibly identified.** There is one treated unit, 15 donors, and no donor that is clearly unexposed. Estimates range from strongly negative to positive depending on the comparison group. We report conditional bounds and breakdown values.
+3. **Assumption-light bounds are wide.** If all that is known is that spillovers were nonnegative and that donors would have grown at least 1% a year without the Revolution, interference could explain between 0 and `r f(100*l1("C",1972),0)`% of the 1972 gap.
+4. **Calibrated spillovers are small.** Sugar and US aid explain `r f(100*ag("Central",1972),1)`% of the 1972 gap in the central scenario and `r f(100*ag("Generous",1972),0)`% in a deliberately generous one. Explaining half requires that the Revolution raised income in every positive-weight donor by `r f(bk(ALL,1972,.5),0)`%.
+5. **The 1989 estimate depends on the donor pool, mostly on Brazil.** Without Brazil the 1989 effect is `r f(alt("Drop Brazil","pct_1989"))`% instead of `r f(alt("Original pool","pct_1989"))`%, with comparable pre-1959 fit. The 1972 effect stays between `r f(max(t23$pct_1972[t23$fit=="comparable"]),0)`% and `r f(min(t23$pct_1972[t23$fit=="comparable"]),0)`% in every pool with comparable fit.
+6. **The embargo share is modestly sensitive.** It rises mechanically when the total gap shrinks, and its trade-based version falls when donor trade is contaminated.
+
+The text states the evidential status of each result: estimated, partially identified, conditional on assumptions, calibrated or hypothetical.
+
+# Introduction
+
+Synthetic control estimates the path Cuba would have followed from the paths of other countries [@abadie2010; @abadie2021]. The method requires that the donors be unaffected by the treatment. The Cuban Revolution is a hard case for this requirement, because it reorganized the sugar trade of the hemisphere and changed US policy toward Latin America, where all the donors are.
+
+@bastos2026 discuss the problem directly. Their working paper names the Alliance for Progress and trade diversion as possible violations, identifies Brazil and Chile as the most exposed donors, and argues from leave-one-out and Western-pool estimates that the violations are minimal. The present contribution is quantitative: it derives how large donor spillovers must be to matter, compares those values with historical magnitudes, and separates what the data identify from what is assumed.
+
+@rodriguez2026 criticizes a different part of the same article: the elasticity used to convert lost trade into lost income, and the additive separation of embargo and policy effects. That critique leaves the synthetic control itself in place. Interference in the donor pool is a separate issue, and Section \@ref(trade) shows where the two meet.
+
+Five quantities need to be kept apart: (1) the total effect of the Revolution on Cuba; (2) the direct effect of domestic revolutionary policies; (3) the effect mediated by the embargo; (4) the contribution of Soviet assistance; (5) the effect of the Revolution on the donors. This report concerns (5) and what it implies for (1). Correcting for interference does not identify (2).
+
+# Original design
+
+The primary outcome is GDP per capita in 2011 international dollars, from the Maddison Project [@bolt2024], with the Cuban series corrected following @devereux2021 and including Soviet aid. The sample covers 1928--1989, treatment starts in 1959, and the pool has 15 Latin American donors. Predictors are the outcome in 1935, 1940, 1947, 1950, 1953, 1956 and 1957 and the pre-1959 means of urbanization and schooling. Predictor weights come from the default regression-based method, unit weights are rounded to three decimals, and inference uses in-place placebos ranked by the ratio of post- to pre-treatment mean squared prediction error.
+
+The authors' code is in Stata. We reimplemented the estimator in R from the replication package and compared it with the authors' stored results. We did not run the Stata code.
+
+# Interference mechanisms
+
+**Trade diversion.** The United States cut the Cuban sugar quota in July 1960 and reassigned it. Four donors already held US quotas: Mexico, Peru, Nicaragua and Costa Rica [@frus308]. Brazil held none, and sold 651,000 short tons to the United States in 1967 [@ballinger]. Of the 5.77 million tons that replaced Cuban sugar between mid-1960 and mid-1962, Brazil supplied 8.4%, against 21.2% for Mexico and 15.9% for Peru [@ers74]. The two largest donors were thus different from the largest beneficiaries: Brazil gained moderately, Bolivia exported no sugar in 1961--63, and Mexico and Peru have zero weight.
+
+**US aid and geopolitics.** US economic aid to Brazil rose from an average of \$28 million a year in 1953--60 to \$214 million in 1961--69. For Bolivia it rose from \$20 million to \$36 million, or 9.5% of 1960 GDP a year. Some of this increase would have occurred without the Revolution: aid to Bolivia dates from its own revolution of 1952.
+
+**Instability.** The Revolution also inspired insurgencies and military reactions. @absher2023 study US-sponsored regime changes, including those of 1964 in Brazil, Bolivia and Chile, and find income losses of about 10% five years later.^[We rely on a secondary summary of this result; the article itself was not accessible to us. The authors of the original study cite it to argue that the net effect of the Alliance is ambiguous.] If those events were consequences of the Revolution, spillovers were negative and the original estimate *understates* the Cuban loss.
+
+The sign of the net spillover is therefore uncertain on historical grounds.
+
+# Identification and derivations {#method}
+
+## Contamination
+
+Let $Y_{jt}^{1}$ and $Y_{jt}^{0}$ be the income of donor $j$ in year $t$ with and without exposure to the Cuban Revolution, and $\delta_{jt}=Y_{jt}^{1}-Y_{jt}^{0}$. Let $Y^{T}_{t}$ and $Y^{0}_{t}$ be Cuban income with the Revolution and without it. The estimator with weights $w_j$ is
+$$\hat\tau_t = Y^{T}_{t}-\sum_j w_j Y_{jt}^{1} = \Big(Y^{T}_{t}-\sum_j w_jY_{jt}^{0}\Big)-\sum_j w_j\delta_{jt} = \tilde\tau_t - C_t ,\qquad C_t=\sum_{j}w_j\delta_{jt}.$$
+Hence $\tilde\tau_t=\hat\tau_t+C_t$. This is Theorem 2.2 of @alipio2026, with $B(w)=C_t$ and the same sign. The corrected quantity $\tilde\tau_t$ equals the effect of the Revolution, $\tau_t=Y^T_t-Y^0_t$, only if the synthetic control would reproduce $Y^{0}_t$ in the absence of interference. The bounds below address interference and take that condition as given. The gap is $G_t=-\hat\tau_t>0$, and the share explained is $C_t/G_t$.
+
+The weights depend only on pre-1959 data, so under no anticipation they are unaffected by exposure. The theorem is stated for outcome changes. Because baseline outcomes are unaffected, $\delta_{jt}$ is the same in levels and in changes since 1957.
+
+## Sharp bounds
+
+Let $C_1$ be the $n_1$ exposed donors and $a_{jt}$ a floor on $Y_{jt}^{0}$. With nonnegative spillovers, $0\le\delta_{jt}\le d_{jt}$, where $d_{jt}=Y_{jt}-a_{jt}$ is the capacity.
+
+*Level 1.* Without further information, $C_t\in[0,\sum_{C_1}w_jd_{jt}]$, and both ends are attained.
+
+*Level 2.* If the average spillover $\psi_t=n_1^{-1}\sum_{C_1}\delta_{jt}$ is known, the bounds solve
+$$\max/\min \sum_{C_1}w_j\delta_j\quad\text{s.t.}\quad 0\le\delta_j\le d_j,\;\; \sum_{C_1}\delta_j=n_1\psi .$$
+*Solution.* Suppose $w_i>w_j$, $\delta_i<d_i$ and $\delta_j>0$. Moving $\varepsilon$ from $j$ to $i$ keeps the constraint and raises the objective by $(w_i-w_j)\varepsilon>0$. So at a maximum, donors are filled to capacity in descending order of weight until the budget $n_1\psi$ is spent. The minimum fills them in ascending order. This is Theorem 4.9 of @alipio2026, and the resulting closed form is his equation (42). The two ends coincide when weights are uniform (Theorem 4.10); with Cuba's weights (Herfindahl index `r f(t07$hhi[1],2)`, equivalent to `r f(t07$eff_donors[1],1)` equally weighted donors) they are far apart.
+
+*Signed spillovers.* If $-\ell_j\le\delta_j\le d_j$, set $\delta_j'=\delta_j+\ell_j$ and solve the same problem with capacities $d_j+\ell_j$ and mean $\psi+\bar\ell$. The paper describes this extension.
+
+## Estimating the average spillover
+
+The paper estimates $\psi$ with a doubly robust comparison of exposed and unexposed controls,
+$$\hat\psi=\frac1{n_1}\sum_{C_1}[\Delta Y_j-\hat\mu_0(X_j)]-\frac1{n_1}\sum_{C_0}\frac{\hat\pi_j}{1-\hat\pi_j}[\Delta Y_j-\hat\mu_0(X_j)],$$
+where $\hat\mu_0$ is fitted on unexposed controls and $\hat\pi_j$ is the probability of exposure. It is consistent if either model is correct, under the assumptions in Table \@ref(tab:assump).
+
+```{r assump}
+tibble(Assumption = c("Exposure ignorability (A1)","Treatment ignorability (A2)","Independent assignments (A3)","Positivity (A4)","Overlap (A5)","Feasibility (A6)","Nonnegative spillovers","Outcome support","Correct exposure mapping","Large sample for inference"),
+ Requires = c("Exposure unrelated to clean growth given covariates","Revolution as good as random given covariates","Independent treatments across countries","Every donor could be exposed or not","Unexposed donors at every covariate value of the exposed","Average spillover between 0 and mean capacity","The Revolution hurt no donor","A known floor for unexposed income","Every exposed donor is labelled as such","Many donors, dispersed weights"),
+ `In the Cuban case` = c("Doubtful: aid and quotas followed politics and geography","Not usable: one revolution","Not usable: one treated unit","Fails for hemisphere-wide exposure (E5)","Weak: 15 donors","Fails in many specifications","Doubtful: coups and insurgencies","No natural floor except zero; varied","Uncertain; over-coverage is safe, under-coverage is not","Fails: 5 weighted donors")) |>
+ tab("Assumptions of the method and their status", size = 8) |> column_spec(1, width = "3.6cm") |> column_spec(2, width = "5.2cm") |> column_spec(3, width = "6cm")
+```
+
+@alipio2026 advises reporting Level 1 when exposure ignorability is itself in doubt, and treating bounds under concentrated synthetic control weights as estimates of the identified region, without delta-method confidence intervals. Both conditions apply here. We therefore treat Level 1 and the breakdown analysis as the main results. Level 2 is reported as conditional on a stated $\psi$. Level 3 requires strata of roughly 100 exposed units and is infeasible.
+
+## The bounded-outcome requirement
+
+GDP per capita has no natural floor other than zero, so capacities depend on an assumption. We vary it: (A) income cannot be negative; (B) donors would not have been poorer than in 1957; (C) donors would have grown at least 1% a year from 1957; (D) donors would have grown at least at their own 1935--57 rate. Donor-specific floors are allowed because the theorem uses only $d_j$. All bounds are computed in levels, the scale of the estimator. A bound on log income does not translate linearly into $C_t$, and bounds for growth rates or indexed gaps would refer to different weights and a different estimand. Floors B--D are stated as growth rates and then converted to levels.
+
+## Percentage spillovers
+
+For a spillover of $s$ percent of *unexposed* income, $Y^{0}=Y/(1+s)$ and $\delta=Ys/(1+s)$. The approximation $\delta\approx sY$ overstates large spillovers and is avoided.
+
+# Data
+
+```{r}
+tibble(Source = c("Authors' replication package","Maddison Project 2023","USDA AER-197 and ERS-74","FAOSTAT","USAID Greenbook","World Bank WDI, Pink Sheet","COW Trade 4.0","UCDP/PRIO 24.1"), Use = c("GDP, trade, predictors, stored results","Auxiliary non-Latin American countries","Sugar exports 1948--67, US prices and suppliers","Sugar exports and similarity, from 1961","US economic and military aid","Nominal GDP from 1960; sugar prices","US share of exports, 1955--58","Internal armed conflicts"), Limitation = c("Stata code not run here","Few poor countries with data before 1950","Only four Latin American exporters listed","Starts after the Revolution","Obligations, not disbursements; mirror copy","No GDP before 1960","Reporting gaps","Threshold of 25 deaths")) |> tab("External data", size = 8) |> column_spec(2, width = "5.5cm") |> column_spec(3, width = "5cm")
+```
+
+URLs, dates and checksums are in `data/external/`. Two sources refused automated access and were not used: US Senate committee reports and Polity V. No missing value was imputed.
+
+## Exposure mappings
+
+The file `docs/exposure_protocol.md` records the mappings, which were set before any contamination figure was computed. None uses post-1959 growth or exports, except E4 (1961--63 data, the earliest available) and E5h (aid received in the 1960s, descriptive).
+
+```{r}
+t07 |> transmute(Mapping = mapping, Definition = c("Principal sugar exporters 1955--58","Sugar exports $\\geq$ 0.25\\% of GDP","Held US sugar quota before 1960","Agricultural exports similar to Cuba's","Latin America (Alliance for Progress)","Above-median increase in US aid","Within 2,500 km of Havana","Union of E1, E3, E5h, E6"), Exp. = n_exposed, Unexp. = n_unexposed, `Exposed weight` = f(exposed_weight,2), `Unexp. weighted` = n_unexposed_posweight, `SMD log GDP` = ifelse(is.na(smd_lgdp57),"--",f(smd_lgdp57,2)), `SMD growth` = ifelse(is.na(smd_growth35_57),"--",f(smd_growth35_57,2))) |>
+ tab("Exposure mappings. SMD: standardized difference between exposed and unexposed donors before 1959.", escape = FALSE, size = 8) |> column_spec(2, width = "4.6cm") |> column_spec(3:8, width = "1.2cm")
+```
+
+Two facts stand out. The mappings that reflect the quota mechanism most directly give little or no weight to exposed donors: E3 has zero. The mappings that cover most of the weight (E5h, E7) leave one weighted donor, Argentina, as a comparison. No mapping has both substantial exposed weight and a credible group of unexposed donors with weight.
+
+```{r fig2, fig.cap="Donor weights and exposure classification."}
+include_graphics(figp("fig02_weights_exposure"))
+```
+```{r fig3, fig.cap="Exposure measures by donor."}
+include_graphics(figp("fig03_exposure_measures"))
+```
+
+# Replication
+
+```{r}
+t01 |> transmute(Series = recode(series, gdppc23 = "Conventional GDP", adj_mad23 = "Corrected GDP (primary)", adj_transf23 = "Corrected, net of Soviet aid"), Year = year, Actual = f(actual,0), Synthetic = f(synth_R,0), `Published (%)` = f(pct_published), `Replicated (%)` = f(pct_R,2), `Difference (pp)` = f(abs_disc_pp,2), `Relative (%)` = f(rel_disc_pct,2), `p` = f(p_R,3)) |> tab("Published and replicated GDP effects", size = 8) |> column_spec(1, width = "3.4cm") |> column_spec(2:9, width = "1.12cm")
+```
+
+The largest difference is `r f(max(abs(t01$abs_disc_pp)),2)` percentage points, from rounding in the text. All 30 leave-one-out estimates match the stored results. Dropping Brazil gives `r f(t03$pct_R[t03$dropped=="Brazil"&t03$year==1972])`% in 1972 and `r f(t03$pct_R[t03$dropped=="Brazil"&t03$year==1989])`% in 1989; every other omission leaves the 1989 effect between `r f(max(t03$pct_R[t03$dropped!="Brazil"&t03$year==1989]))`% and `r f(min(t03$pct_R[t03$dropped!="Brazil"&t03$year==1989]))`%.
+
+Three details of the package matter for users.
+
+- **P-values are cumulative.** The stored p-value for year $t$ ranks countries by the *average* post-1959 error through $t$. The README gives a formula based on the error in year $t$ alone. The cumulative version reproduces all `r nrow(t01b)` stored values. The year-specific version differs in `r sum(abs(t01b$p_pointwise_R-t01b$p_authors_file)>1e-6)` of them; for conventional GDP in 1989 it gives 0.40 in place of 0.20. With 15 donors, p-values move in steps of 0.067.
+- **Trade weights differ from the working paper.** The world-trade weights printed in the working paper (Brazil .374, Argentina .282, Uruguay .232) differ from those stored in the package (Colombia .218, Chile .220, Brazil .211, Venezuela .200, Uruguay .150). Our R code reproduces the package.
+- **One file is undocumented.** `results/gdp-spillover-results.dta` holds alternative synthetic paths with suffixes such as `inc` and `spat`. The package contains no code or description for it, so we draw no conclusion from it. Its authors could say whether it reports a spillover analysis.
+
+```{r fig1, fig.cap="Actual and synthetic Cuban GDP per capita."}
+include_graphics(figp("fig01_actual_synthetic"))
+```
+
+# Main results
+
+## The average spillover
+
+```{r}
+o <- T("T08_psi_original_pool") |> filter(year == 1972, n0 >= 5) |> transmute(Comparison = paste0("Original donors, ", mapping), Exposed = n1, Unexposed = n0, `Average spillover (USD)` = f(psi_dr,0), `Permutation p` = f(perm_p,2))
+a <- t09 |> filter(year == 1972, covariates == "lg") |> transmute(Comparison = paste0("Auxiliary pool, ", unexposed_pool), Exposed = n1, Unexposed = n0, `Average spillover (USD)` = f(psi_usd,0), `Permutation p` = "--")
+bind_rows(o, a) |> tab("Doubly robust estimates of the average spillover, 1972 (conditional on exposure ignorability)", size = 8.5) |> column_spec(1, width = "7cm") |> column_spec(2:5, width = "1.7cm")
+```
+
+Within the original pool, the estimates run from `r o[["Average spillover (USD)"]][which.min(as.numeric(gsub(",","",o[["Average spillover (USD)"]])))]` to `r o[["Average spillover (USD)"]][which.max(as.numeric(gsub(",","",o[["Average spillover (USD)"]])))]` dollars, and none is distinguishable from zero in a permutation test. The positive E1 estimate rests on three countries, with Brazil as the only one in the synthetic control, so it is hard to tell from Brazil's own growth.
+
+A second attempt uses 31 countries outside Latin America with 1957 income in the donors' range, excluding communist countries, large oil exporters and recipients of reallocated sugar quotas. The original weights are preserved; the auxiliary countries only serve to estimate $\psi$. This requires that Latin American and auxiliary countries would have grown equally, given 1957 income, had the Revolution not happened. The estimates are negative: Latin American donors grew *less* than comparable countries. The requirement is doubtful, because the same comparison shows a difference of `r f(100*-0.079)` log points in 1950--57, before any exposure, and because removing East Asia and Southern Europe cuts the 1972 estimate by more than half.
+
+We conclude that $\psi$ is not credibly identified. The negative auxiliary estimates violate the nonnegativity condition (A6), so the closed form returns no Level 2 bounds for them.
+
+## Partially identified contamination
+
+```{r}
+t11 |> filter(mapping %in% c("E1","E5","E6"), year %in% c(1972,1989)) |> mutate(v = f(100*share_explained_max,0)) |> select(floor, mapping, year, v) |> pivot_wider(names_from = c(mapping, year), values_from = v) |> setNames(c("Floor on unexposed donor income","E1, 1972","E1, 1989","E5, 1972","E5, 1989","E6, 1972","E6, 1989")) |> tab("Largest share of the gap interference could explain (Level 1, %). The lower end is zero in every cell.", size = 8.5)
+```
+
+Under floor A the bound exceeds 100% and carries no information. Under floor C, with all donors exposed, interference explains between 0 and `r f(100*l1("C",1972),0)`% in 1972, and the adjusted effect lies between `r f(l1("C",1972,"E5","adjusted_pct_at_max"))`% and `r f(l1("C",1972,"E5","naive_pct"))`%. Averaged over 1959--1989 the maximum is `r f(100*t15$share_max[startsWith(t15$floor,"C")&t15$window=="1959-1989"],0)`%. Under floor D it is `r f(100*l1("D",1972),0)`% in 1972 and `r f(100*l1("D",1989),0)`% in 1989. The upper ends assume that *all* donor growth above the floor was caused by the Cuban Revolution.
+
+```{r fig4, fig.cap="Contamination bounds over time."}
+include_graphics(figp("fig04_contamination_bounds"))
+```
+```{r fig5, fig.cap="Original and adjusted effects."}
+include_graphics(figp("fig05_original_adjusted"))
+```
+
+Adding an estimate of $\psi$ rarely narrows these sets. With E1, $\hat\psi=1{,}030$ dollars and floor C, the Level 2 region in 1972 is the full Level 1 region, 0 to `r f(100*t14$share_hi[t14$mapping=="E1"&t14$year==1972&startsWith(t14$floor,"C")],0)`%. This is the behaviour @alipio2026 reports for sparse synthetic control weights: the adversary can assign the whole average to Brazil or to donors with zero weight. In 1989 the same mapping yields a positive lower end (`r f(100*t14$share_lo[t14$mapping=="E1"&t14$year==1989&startsWith(t14$floor,"C")],0)`% under floor C), which depends on an imprecise $\hat\psi$ from three exposed countries. The nominal Imbens--Manski intervals [@imbens2004] are stored with the output and are not used for inference.
+
+The paper's sensitivity analysis varies the exposure radius. Using distance to Havana, no radius below `r f(min(t32$radius_km[t32$L1_max_share>.25&t32$year==1972]),0)` km gives a Level 1 maximum above 25% of the 1972 gap under floor B: contamination matters only once Brazil is classified as exposed.
+
+## Breakdown values
+
+Table \@ref(tab:bd) gives the spillover needed to explain each share of the gap. These are arithmetic consequences of the weights and hold for any mechanism.
+
+```{r bd}
+t16 |> filter(share_explained %in% c(.1,.25,.5,1)) |> mutate(v = ifelse(feasible, f(s_pct_of_unexposed,0), "n.f.")) |> select(set, year, share_explained, v) |> pivot_wider(names_from = c(year, share_explained), values_from = v) |> setNames(c("Exposed set", rep(c("10%","25%","50%","100%"), 2))) |> tab("Income gain caused by the Revolution, as a percentage of unexposed donor income, needed to explain each share of the gap (homogeneous percentage spillover). n.f.: not feasible, even with zero unexposed income.", size = 8) |> add_header_above(c(" " = 1, "1972" = 4, "1989" = 4))
+```
+
+```{r}
+t16 |> filter(year == 1972, share_explained %in% c(.25,.5,1), set %in% c("Brazil","Brazil and Bolivia",ALL), feasible) |> transmute(`Exposed set` = set, `Share (%)` = 100*share_explained, `% of obs. GDP` = f(pct_of_observed), `Equal spill. (USD)` = ifelse(is.na(min_max_delta_usd),"--",f(min_max_delta_usd,0)), `Smallest mean (USD)` = f(min_mean_delta_usd,0), `Extra growth (pp/yr)` = f(extra_annual_growth_pp), `Obs. growth` = f(growth_observed_57_t), `Unexp. growth` = f(growth_unexposed_57_t), `Gap left (%)` = f(adjusted_shortfall_pct)) |> tab("Breakdown values in 1972 in other units. Equal spillover: smallest possible maximum individual spillover in dollars. Gap left: remaining shortfall relative to corrected synthetic income. Growth is for 1957--72, % a year. Smallest mean: lowest average consistent with the target when spillovers may be heterogeneous.", size = 7.5) |> column_spec(1, width = "2.6cm") |> column_spec(2:9, width = "1.25cm")
+```
+
+Explaining half of the 1972 gap through Brazil alone requires that Brazil be `r f(bk("Brazil",1972,.5),0)`% richer because of the Cuban Revolution, or `r f(bk("Brazil",1972,.5,"extra_annual_growth_pp"))` points of extra growth every year for 13 years. Without the Revolution, Brazil would then have grown `r f(bk("Brazil",1972,.5,"growth_unexposed_57_t"))`% a year from 1957 to 1972 instead of `r f(bk("Brazil",1972,.5,"growth_observed_57_t"))`%. Bolivia alone cannot explain half. Requirements are lower for 1989, because the spillover has 30 years to accumulate and donor income is larger relative to the gap.
+
+Two percentages should not be confused. Explaining 50% of the gap *in dollars* leaves a shortfall of `r f(-bk("Brazil",1972,.5,"adjusted_shortfall_pct"))`% of corrected synthetic income in 1972, which is `r f(100*bk("Brazil",1972,.5,"adjusted_shortfall_pct")/l1("C",1972,"E5","naive_pct"),0)`% of the original 48.3%, because the denominator also falls.
+
+```{r fig6, fig.cap="Breakdown frontiers by exposed set."}
+include_graphics(figp("fig06_breakdown_frontiers"))
+```
+```{r fig7, fig.cap="Share of the gap explained by combinations of spillovers on Brazil and on other donors."}
+include_graphics(figp("fig07_heatmap_explained"))
+```
+
+# Historical calibration
+
+This section is a *calibration*. It asks what donor gains are plausible given recorded sugar trade and aid. For donor $j$, let $x_{jt}$ be the external resource flow caused by the Revolution as a share of GDP. Income rises through demand (multiplier $m$) and capital accumulated from the invested part (return $r$, depreciation 6%, GDP growth 5%).
+
+```{r}
+tibble(Parameter = c("Share caused by the Revolution","Share invested","Return on capital","Demand multiplier","Sugar","Aid"), Conservative = c("25%","25%","10%","0","US price premium only","Economic aid above 1953--60 mean"), Central = c("50%","50%","15%","0.5","Premium plus 25% of value of added exports","Economic aid above 1953--60 mean"), Generous = c("100%","100%","30%","1.5","All revenue from added exports","All economic and military aid")) |> tab("Calibration assumptions", size = 8) |> column_spec(2:4, width = "3.4cm")
+```
+
+Using the price premium counts the rent from selling in the protected US market in place of the world market. Counting all added revenue treats the land, labour and capital used in sugar as having no alternative use. To avoid double counting, the generous scenario uses revenue in place of the rent, not both.
+
+```{r}
+t20 |> filter(year == 1972) |> group_by(country) |> transmute(scenario, s = f(100*s, 2)) |> pivot_wider(names_from = scenario, values_from = s) |> ungroup() |> bind_rows(t21 |> filter(year %in% c(1972,1989)) |> transmute(country = paste0("Share of gap explained, ", year), scenario, s = f(100*share, 1)) |> pivot_wider(names_from = scenario, values_from = s)) |> select(` ` = country, Conservative, Central, Generous) |> tab("Calibrated income gain in 1972 (% of unexposed income) and share of the gap explained (%)", size = 9) |> pack_rows("Income gain", 1, 5) |> pack_rows("Implication", 6, 7)
+```
+
+In the generous scenario Brazil gains `r f(100*t20$s[t20$country=="Brazil"&t20$scenario=="Generous"&t20$year==1972])`% and Bolivia `r f(100*t20$s[t20$country=="Bolivia"&t20$scenario=="Generous"&t20$year==1972],0)`% by 1972. The adjusted effect is `r f(ag("Generous",1972,"adjusted_pct"))`% in 1972 and `r f(ag("Generous",1989,"adjusted_pct"))`% in 1989. The generous share is higher in the early 1960s, when the gap itself is small (`r f(100*ag("Generous",1965),0)`% in 1965). Explaining 25% through Brazil alone would need a gain about `r f(bk("Brazil",1972,.25)/(100*t20$s[t20$country=="Brazil"&t20$scenario=="Generous"&t20$year==1972]),0)` times the generous value.
+
+The calibration covers two channels. Private capital diverted from Cuba, tourism, migration and changes in economic policy are not quantified, for lack of comparable data, and each could add to the total. As an illustration of the opposite sign, a 10% loss in Brazil, Bolivia and Chile attributed to the Revolution would raise the estimated Cuban loss to `r f(-t22$adjusted_pct[1])`% in 1972.
+
+```{r fig8, fig.cap="Calibrated and required spillovers."}
+include_graphics(figp("fig08_plausible_required"))
+```
+
+# Alternative synthetic controls {#alt}
+
+Changing the donor pool changes both contamination and the counterfactual, so differences between pools do not measure spillovers.
+
+```{r}
+t23 |> transmute(Pool = pool, Scale = recode(scale, "index 1958=100" = "index"), N = n_donors, `RMSPE (%)` = f(rmspe_pct_of_pre_mean), `Max w` = f(max_weight,2), `1972` = f(pct_1972), `1989` = f(pct_1989), `p 1972` = f(p_1972,2), `p 1989` = f(p_1989,2), Fit = fit) |> tab("Effects under alternative donor pools (% of synthetic). RMSPE is relative to the pre-1959 mean; p-values are cumulative placebo ranks.", size = 7.5) |> column_spec(1, width = "4.6cm")
+```
+
+The 1972 effect is stable: every pool with comparable fit gives a loss of at least `r f(-max(t23$pct_1972[t23$fit=="comparable"]),0)`%. The 1989 effect separates into two groups. In pools where Brazil receives a large weight, the loss is `r f(-max(t23$pct_1989[t23$pool %in% c("Original pool","Drop Bolivia","Drop US quota holders (E3)","Drop Caribbean basin (E6)","Latin America, Western, middle-income")&t23$scale=="level"]),0)`% to `r f(-min(t23$pct_1989[t23$pool %in% c("Original pool","Drop Bolivia","Drop US quota holders (E3)","Drop Caribbean basin (E6)","Latin America, Western, middle-income")&t23$scale=="level"]),0)`%. Pools that exclude Brazil and the other principal sugar exporters give effects near zero, with placebo p-values that remain low because they average the error over all years since 1959. In the indexed pool of 38 countries, which contains Brazil, Brazil receives no weight and the 1989 effect is `r f(t23$pct_1989[t23$pool=="Latin America, Western, middle-income"&t23$scale!="level"])`%. Among pools outside Latin America in the index scale, the Western pool gives `r f(alt("Western (16)","pct_1989","index 1958=100"),0)`%, the combined Western and middle-income pool `r f(alt("Western and middle-income","pct_1989","index 1958=100"),0)`%, and the middle-income pool, with worse fit, `r f(alt("Middle-income non-Latin American","pct_1989","index 1958=100"),0)`%.
+
+The 1989 estimate thus rests on which growth path stands in for Cuba: Brazil and Western Europe grew quickly through the 1970s, while El Salvador, Honduras and Bolivia did not and suffered civil war or debt crises in the 1980s. This is uncertainty about the counterfactual. It is larger than any interference our calibration can justify.
+
+An inclusive synthetic control [@distefano2024] estimates donor effects jointly with Cuba's. If Brazil alone was affected, the Cuban effect is `r f(t31$pct_cuba[t31$affected=="Brazil"&t31$year==1972])`% in 1972 and `r f(t31$pct_cuba[t31$affected=="Brazil"&t31$year==1989])`% in 1989; adding Bolivia and Honduras gives `r f(t31$pct_cuba[t31$affected=="Brazil, Bolivia, Honduras"&t31$year==1972][1])`% and `r f(t31$pct_cuba[t31$affected=="Brazil, Bolivia, Honduras"&t31$year==1989][1])`%. This attributes Brazil's entire departure from its own synthetic control after 1959, including the growth of 1968--73, to the Cuban Revolution. We read it as an extreme case. @cao2019 and @melnychuk2024 discuss related estimators, and @oriordan2024 propose tests for selecting valid donors.
+
+```{r fig9, fig.cap="Alternative donor pools."}
+include_graphics(figp("fig09_alternative_pools"))
+```
+
+# Trade and the embargo {#trade}
+
+The authors convert trade losses into income with an elasticity of 0.018 and obtain embargo effects of 80, 170 and 208 dollars, or 3.1%, 6.5% and 8.0% of a gap of 2,604 dollars in 1972 (net of Soviet aid). The first uses the world-trade synthetic control; the second uses Cuba's own 1957 trade with the United States; the third adds synthetic US exports. Recomputing the first from the package's trade gap of `r f(t27b$value[3],0)` million dollars gives `r f(t27b$value[5],0)` dollars, against 80 published. The difference corresponds to the different trade weights noted above.
+
+Interference enters in two places. If donors gained trade because Cuba lost it, the synthetic trade path is too high and the measured embargo effect too large. If donors gained income, the denominator is too large and the embargo share too small.
+
+```{r}
+t30 |> transmute(`Trade spillover (%)` = f(100*s_trade,0), `GDP spillover (%)` = f(100*s_gdp,0), `World-trade gap (M USD)` = f(gapT_adj,0), `Total gap (USD)` = f(A_adj,0), `World-trade share (%)` = f(share_C1), `1957 US trade share (%)` = f(share_C2)) |> tab("Embargo share of the 1972 gap under hypothetical donor contamination (authors' elasticity)", size = 8.5) |> column_spec(1:6, width = "2.2cm")
+```
+
+A 25% trade spillover removes most of the world-trade gap, and `r f(100*0.317,0)`% removes all of it. The share based on 1957 US trade uses no donor data and responds only to the denominator: it reaches `r f(t30$share_C2[t30$s_trade==0&t30$s_gdp==.25])`% with a 25% income spillover on all donors.
+
+The two spillovers are linked. Under the authors' own elasticity, a 25% trade gain would raise Brazilian income by `r f(t28$implied_s_gdp_pct[t28$s_trade==.25&t28$country=="Brazil"])`% over 12 years. Large trade spillovers combined with the authors' elasticity therefore imply small income spillovers, and rows that pair a large income spillover with a small trade spillover need another channel, such as aid. A larger elasticity, as @rodriguez2026 proposes, raises both the embargo effect and the income spillovers implied by diverted trade.
+
+These calculations correct inputs to an accounting exercise. They do not identify how much of the Revolution's effect was mediated by the embargo, which would require assumptions about the joint determination of policy, trade and Soviet support.
+
+```{r fig10, fig.cap="Embargo share under donor contamination."}
+include_graphics(figp("fig10_embargo_sensitivity"))
+```
+
+# Validation
+
+The closed form was checked against linear programming on every bound reported and, together with exhaustive enumeration of extreme points, on 300 random examples. The tests also cover zero interference, uniform weights, a single weighted donor, concentrated weights, binding and slack capacities, infeasible averages, signed spillovers, and the doubly robust estimator on simulated data. The Rio de Janeiro application in @alipio2026 is reproduced from its published inputs ($\rho=0.40$, $\hat\psi=1.33$ points, $B=0.53$). The Maricá application cannot be reproduced without its donor weights and capacities.
+
+# Limitations
+
+- The main bounds depend on a floor for unexposed donor income that the data cannot verify.
+- Exposure is defined by historical judgment. If a donor classified as unexposed was affected, Level 2 bounds can fail. Level 1 with all donors exposed (E5) avoids this.
+- The calibration omits private investment, tourism, migration and policy change. Its parameters are assumptions.
+- Aid is measured as obligations at market exchange rates; GDP before 1960 is not available in the same source.
+- The analysis conditions on the authors' weights and on the claim that the synthetic control would track Cuba without interference. Section \@ref(alt) shows that this claim is weaker for 1989.
+- The full text of @alipio2026 was available, but its supplement and code were not. The published version of @bastos2026 was not accessible, so comparisons refer to the working paper of May 2026 and the replication package.
+
+# Conclusion
+
+Interference between Cuba and its donors is historically real, and the original estimate should be read with it in mind. The data cannot measure it: the average spillover is not credibly identified, and assumption-light bounds are wide. What can be said is conditional. Recorded sugar trade and US aid justify a correction of about `r f(100*ag("Central",1972),0)`% of the 1972 gap, and at most about `r f(100*ag("Generous",1972),0)`% under generous assumptions. Overturning the result would require that the Revolution roughly doubled donor income. A large loss by 1972 survives every exercise with a defensible fit. The size of the loss in 1989 is less certain, and the reason is the choice of comparison countries more than interference.
+
+# References {-}

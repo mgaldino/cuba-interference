@@ -1,0 +1,18 @@
+# Third-party material: not redistributed (see README)
+references/
+original_replication/
+data/external/*
+!data/external/PROVENANCE.md
+!data/external/manifest.csv
+data/processed/
+# Local working files
+quality_reports/
+output/diagnostics/
+paper/memo_executivo.*
+paper/*.log
+paper/*.tex
+.DS_Store
+.Rhistory
+.RData
+.Rproj.user/
+.claude/

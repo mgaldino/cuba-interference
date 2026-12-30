@@ -1,0 +1,11 @@
+file,url,md5,bytes
+mpd2023.xlsx,https://dataverse.nl/api/access/datafile/421302,fbea25205803639ae955fd2160848f32,4903804
+cow_trade4.zip,https://correlatesofwar.org/wp-content/uploads/COW_Trade_4.0.zip,6ceb0f10e31c8f525c3a9b95cd0cb573,12383657
+ucdp_acd.zip,https://ucdp.uu.se/downloads/ucdpprio/ucdp-prio-acd-241-csv.zip,65076b40873615e491037de222667c36,47767
+aer197.pdf,https://ageconsearch.umn.edu/record/307418/files/aer197.pdf,c06b4cb32f5280dad8ef22c5cad36877,10557720
+ers74.pdf,https://ageconsearch.umn.edu/record/320000/files/ERS-74.pdf,648dd38cd9b5ed70ed1ce1099c2f15a9,479698
+us_foreignaid_greenbook.xlsx,https://foreignassistance.andrewheiss.com/data/us_foreignaid_greenbook.xlsx,45dd295c6ed229684d19397d3f645663,3773510
+faostat_trade_americas.zip,https://bulks-faostat.fao.org/production/Trade_CropsLivestock_E_Americas.zip,21eef6cd1e19652b0cd09b021d330199,10016019
+faostat_production_americas.zip,https://bulks-faostat.fao.org/production/Production_Crops_Livestock_E_Americas.zip,fef5cb00c753d0ea3ed675f0d91b0405,3599599
+wdi_gdp_cur.json,https://api.worldbank.org/v2/country/ARG;BOL;BRA;CHL;COL;CRI;CUB;ECU;SLV;GTM;HND;MEX;NIC;PER;URY;VEN;DOM;USA/indicator/NY.GDP.MKTP.CD?format=json&date=1960:1989&per_page=2000,ca214a123e205938bb0146af763bdcd1,111693
+wdi_gdp_kd.json,https://api.worldbank.org/v2/country/ARG;BOL;BRA;CHL;COL;CRI;CUB;ECU;SLV;GTM;HND;MEX;NIC;PER;URY;VEN;DOM;USA/indicator/NY.GDP.MKTP.KD?format=json&date=1960:1989&per_page=2000,f1fe90c2cfe9c2929241c83a4947b0a9,115704

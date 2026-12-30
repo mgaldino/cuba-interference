@@ -1,0 +1,53 @@
+---
+title: "How Much Can Donor Interference Explain? A Note on the Economic Effects of the Cuban Revolution"
+author: "Draft for discussion"
+date: "30 December 2026"
+bibliography: references.bib
+output:
+  pdf_document: {latex_engine: xelatex}
+geometry: margin=1.1in
+fontsize: 11pt
+abstract: |
+  Synthetic control estimates imply that the Cuban Revolution lowered GDP per capita by 48% by 1972 and 44% by 1989. More than three quarters of the counterfactual is Brazil and Bolivia, countries that the Revolution may have affected through sugar quotas, US aid and political instability. I ask how large such interference must be to change the conclusion. The average spillover on donors is not credibly identified, so I report sharp bounds, breakdown values and a historical calibration. Explaining half of the 1972 gap requires that the Revolution raised income in all weighted donors by 32%. Recorded sugar trade and US aid justify gains that explain about 1% of the gap, and 10% under generous assumptions. The 1972 loss is robust to interference of plausible size. The 1989 loss is sensitive to the inclusion of Brazil, for reasons that go beyond interference.
+---
+
+# Introduction
+
+@bastos2026 estimate the income Cuba lost after 1959 with a synthetic control built from Latin American countries. The donors were not isolated from the event. The United States reassigned the Cuban sugar quota, launched the Alliance for Progress, and supported governments that faced insurgencies inspired by Cuba. The authors acknowledge this and argue, from leave-one-out and Western-pool estimates, that violations of no interference are minimal. This note supplies the missing magnitudes.
+
+The analysis follows @alipio2026, who shows that interference shifts any linear estimator of the effect on the treated by a weighted sum of donor spillovers. Its subject differs from that of @rodriguez2026, who questions the elasticity behind the embargo's share of the loss.
+
+# Framework
+
+Let $\delta_{jt}$ be the effect of the Revolution on income in donor $j$ and $w_j$ its weight. The estimate satisfies $\hat\tau_t=\tilde\tau_t-C_t$, with $C_t=\sum_jw_j\delta_{jt}$, where $\tilde\tau_t$ is what the same estimator would give without interference. Positive spillovers make the estimated loss too large, and negative spillovers make it too small. If unexposed donor income is at least $a_{jt}$ and spillovers are nonnegative, the sharp bounds are $0\le C_t\le\sum_jw_j(Y_{jt}-a_{jt})$. Knowing the average spillover narrows the bounds only when weights are dispersed. Here five donors carry all the weight and Brazil alone carries 52%.
+
+That average is also not credibly identified. There is one treated country, US policy covered the hemisphere, and quotas and aid followed political criteria related to growth. Doubly robust estimates range from $-117$ to $1{,}030$ dollars among the original donors, none distinguishable from zero in a permutation test, and are negative when donors are compared with countries outside the region.
+
+# Results
+
+**Bounds.** If every donor would have grown at least 1% a year after 1957, interference explains between 0 and 62% of the 1972 gap. If each would have grown at least at its 1935--57 rate, the maximum is 37%. These maxima attribute all growth above the floor to the Cuban Revolution.
+
+**Breakdown.** Table 1 reports the income gain, relative to what donors would have had without the Revolution, that explains a given share of the gap.
+
+| Affected donors | 25% of gap | 50% of gap | 100% of gap |
+|:--|--:|--:|--:|
+| Brazil | 25% | 65% | 378% |
+| Bolivia | 170% | not feasible | not feasible |
+| Brazil and Bolivia | 18% | 43% | 151% |
+| All weighted donors | 14% | 32% | 93% |
+
+Table: Required income gain in 1972
+
+Through Brazil alone, explaining half the gap takes 3.9 points of additional growth every year for 13 years.
+
+**Calibration.** Brazil supplied 8.4% of the sugar that replaced Cuban deliveries to the United States between mid-1960 and mid-1962 [@ers74], and Bolivia exported none in 1961--63. US economic aid averaged 1.3% of 1960 GDP a year in Brazil and 9.5% in Bolivia in 1961--69. With half of the additional aid and sugar income attributed to the Revolution, half of it invested, and a 15% return, Brazil gains 0.2% and Bolivia 1.3% by 1972, and interference explains 0.9% of the gap. Attributing all aid and all added sugar revenue to the Revolution, with full investment, a 30% return and a demand multiplier of 1.5, raises these figures to 2.8%, 18% and 10%. Diverted private investment is not covered. If the Revolution instead contributed to the 1964 coups, and these lowered income by a tenth [@absher2023], the Cuban loss in 1972 would be 53%.
+
+**Donor choice.** Across donor pools with pre-1959 fit close to the original, the 1972 loss ranges from 33% to 48%. The 1989 loss ranges from 2% to 48%. It is 22% without Brazil and 3.5% without the three principal sugar exporters. Removing a donor changes the comparison as well as the contamination, so these differences do not estimate spillovers. They show that the long-run estimate depends on using a country with Brazil's growth path as the counterfactual.
+
+**Embargo.** The authors attribute 3% to 8% of the 1972 gap to the embargo. Spillovers on donor income shrink the gap and raise this share: the figure based on 1957 US trade goes from 6.5% to 10.2% if all donors gained 25%. Spillovers on donor trade lower the figure based on world trade. Neither calculation identifies how much of the Revolution's effect the embargo mediated.
+
+# Conclusion
+
+Interference of historically documented size leaves the 1972 result standing. The conclusion that Cuba was far below its counterfactual a decade after the Revolution does not require isolated donors. Statements about 1989 call for more caution, because they rest on the choice of comparison countries.
+
+# References {-}

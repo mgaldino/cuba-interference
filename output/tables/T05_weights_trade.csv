@@ -1,0 +1,44 @@
+outcome,id,country,w_R,w_authors_file,w_published
+us_trade,1,Argentina,0.173,0.17299999296665192,0.169
+us_trade,3,Bolivia,0,0,0
+us_trade,4,Brazil,0.593,0.5929999947547913,0.566
+us_trade,5,Chile,0,0,0
+us_trade,6,Colombia,0,0,0
+us_trade,7,Costa Rica,0,0,0
+us_trade,9,Ecuador,0,0,0
+us_trade,10,El Salvador,0,0,0
+us_trade,11,Guatemala,0,0,0
+us_trade,13,Honduras,0,0,0
+us_trade,15,Mexico,0.234,0.23399999737739563,0.265
+us_trade,16,Nicaragua,0,0,0
+us_trade,17,Peru,0,0,0
+us_trade,20,Uruguay,0,0,0
+us_trade,21,Venezuela,0,0,0
+us_imports,1,Argentina,0.155,0.1550000011920929,NA
+us_imports,3,Bolivia,0,0,NA
+us_imports,4,Brazil,0.43,0.4300000071525574,NA
+us_imports,5,Chile,0,0,NA
+us_imports,6,Colombia,0,0,NA
+us_imports,7,Costa Rica,0,0,NA
+us_imports,9,Ecuador,0,0,NA
+us_imports,10,El Salvador,0,0,NA
+us_imports,11,Guatemala,0,0,NA
+us_imports,13,Honduras,0,0,NA
+us_imports,15,Mexico,0.415,0.41499999165534973,NA
+us_imports,16,Nicaragua,0,0,NA
+us_imports,17,Peru,0,0,NA
+us_imports,20,Uruguay,0,0,NA
+us_imports,21,Venezuela,0,0,NA
+trade,1,Argentina,0,0,0.282
+trade,4,Brazil,0.21121121121121117,0.2112112045288086,0.374
+trade,5,Chile,0.2202202202202202,0.22022022306919098,0
+trade,6,Colombia,0.21821821821821819,0.21821820735931396,0.052
+trade,7,Costa Rica,0,0,0
+trade,10,El Salvador,0,0,0
+trade,11,Guatemala,0,0,0
+trade,13,Honduras,0,0,0
+trade,15,Mexico,0,0,0
+trade,16,Nicaragua,0,0,0.06
+trade,17,Peru,0,0,0
+trade,20,Uruguay,0.15015015015015012,0.1501501500606537,0.232
+trade,21,Venezuela,0.20020020020020018,0.20020020008087158,0

@@ -1,0 +1,7 @@
+library(testthat); suppressPackageStartupMessages(library(readr))
+r0 <- if (file.exists("run_all.R")) "." else ".."; T <- function(n) read_csv(file.path(r0, "output/tables", paste0(n, ".csv")), show_col_types = FALSE)
+test_that("GDP effects match published values within rounding", expect_lt(max(abs(T("T01_replication_gdp")$abs_disc_pp)), .1))
+test_that("synthetic paths match the authors' files", { x <- T("T01_replication_gdp"); expect_equal(x$synth_R, x$synth_authors_file, tolerance = 1e-4); y <- T("T03_leave_one_out"); expect_equal(y$pct_R, y$pct_authors_file, tolerance = 1e-3); z <- T("T04_replication_trade"); expect_equal(z$synth_R, z$synth_authors_file, tolerance = 1e-3) })
+test_that("stored p-values equal the cumulative placebo rank", { x <- T("T01b_pvalues"); expect_equal(x$p_cumulative_R, x$p_authors_file, tolerance = 1e-6) })
+test_that("breakdown spillovers reproduce their target through the exact formula", { x <- subset(T("T16_breakdown"), feasible); s <- x$s_pct_of_unexposed/100; expect_equal(s/(1+s), x$pct_of_observed/100, tolerance = 1e-8) })
+test_that("USDA table rows add up (1948 differs by 24 in the source)", { u <- read_csv(file.path(r0, "data/raw/usda_aer197_table29.csv"), show_col_types = FALSE); d <- abs(rowSums(u[, 2:7]) - u$Total); expect_lte(max(d[u$year != 1948]), 2) })

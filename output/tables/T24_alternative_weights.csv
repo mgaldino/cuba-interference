@@ -1,0 +1,83 @@
+pool,unit,w
+Original pool,Argentina,0.03296703296703297
+Original pool,Bolivia,0.24975024975024973
+Original pool,Brazil,0.5224775224775224
+Original pool,Chile,0.007992007992007992
+Original pool,Honduras,0.1868131868131868
+Drop Brazil,Bolivia,0.197
+Drop Brazil,El Salvador,0.291
+Drop Brazil,Honduras,0.323
+Drop Brazil,Mexico,0.189
+Drop Bolivia,Argentina,0.06306306306306306
+Drop Bolivia,Brazil,0.4754754754754754
+Drop Bolivia,El Salvador,0.03303303303303303
+Drop Bolivia,Guatemala,0.01201201201201201
+Drop Bolivia,Honduras,0.41641641641641636
+"Drop Brazil, Bolivia",Argentina,0.03
+"Drop Brazil, Bolivia",Chile,0.027
+"Drop Brazil, Bolivia",El Salvador,0.51
+"Drop Brazil, Bolivia",Honduras,0.393
+"Drop Brazil, Bolivia",Mexico,0.04
+Drop principal sugar exporters (E1),Argentina,0.005994005994005993
+Drop principal sugar exporters (E1),Bolivia,0.21078921078921076
+Drop principal sugar exporters (E1),El Salvador,0.42257742257742253
+Drop principal sugar exporters (E1),Honduras,0.33066933066933063
+Drop principal sugar exporters (E1),Venezuela,0.029970029970029965
+Drop US quota holders (E3),Argentina,0.038
+Drop US quota holders (E3),Bolivia,0.277
+Drop US quota holders (E3),Brazil,0.492
+Drop US quota holders (E3),Honduras,0.193
+Drop E1 and E3,Argentina,0.036
+Drop E1 and E3,Bolivia,0.185
+Drop E1 and E3,El Salvador,0.548
+Drop E1 and E3,Honduras,0.231
+Drop similar exporters (E4),Argentina,0.036
+Drop similar exporters (E4),Bolivia,0.134
+Drop similar exporters (E4),El Salvador,0.554
+Drop similar exporters (E4),Honduras,0.276
+Drop high aid increment (E5h),Ecuador,1
+Drop Caribbean basin (E6),Bolivia,0.363
+Drop Caribbean basin (E6),Brazil,0.405
+Drop Caribbean basin (E6),Ecuador,0.232
+Drop all positive-weight donors,Colombia,0.03
+Drop all positive-weight donors,El Salvador,0.863
+Drop all positive-weight donors,Guatemala,0.107
+Western (16) | level,Portugal,1
+Middle-income non-Latin American | level,Liberia,0.24375624375624377
+Middle-income non-Latin American | level,Malaysia,0.30669330669330674
+Middle-income non-Latin American | level,Turkey,0.4495504495504496
+Western and middle-income | level,Liberia,0.24
+Western and middle-income | level,Malaysia,0.242
+Western and middle-income | level,Turkey,0.516
+Western and middle-income | level,South Africa,0.002
+"Latin America, Western, middle-income | level",Bolivia,0.12999999999999998
+"Latin America, Western, middle-income | level",Brazil,0.4499999999999999
+"Latin America, Western, middle-income | level",Guatemala,0.039999999999999994
+"Latin America, Western, middle-income | level",Honduras,0.33799999999999997
+"Latin America, Western, middle-income | level",Iceland,0.041999999999999996
+"Latin America without Brazil, Western, middle-income | level",El Salvador,0.362
+"Latin America without Brazil, Western, middle-income | level",Guatemala,0.062
+"Latin America without Brazil, Western, middle-income | level",Honduras,0.441
+"Latin America without Brazil, Western, middle-income | level",Mexico,0.027
+"Latin America without Brazil, Western, middle-income | level",Iceland,0.033
+"Latin America without Brazil, Western, middle-income | level",Liberia,0.075
+Western (16) | index 1958=100,Canada,0.4155844155844156
+Western (16) | index 1958=100,Ireland,0.2867132867132867
+Western (16) | index 1958=100,UK,0.2977022977022977
+Middle-income non-Latin American | index 1958=100,Liberia,0.067
+Middle-income non-Latin American | index 1958=100,Malaysia,0.112
+Middle-income non-Latin American | index 1958=100,South Africa,0.821
+Western and middle-income | index 1958=100,Canada,0.559
+Western and middle-income | index 1958=100,Denmark,0.024
+Western and middle-income | index 1958=100,UK,0.284
+Western and middle-income | index 1958=100,Malaysia,0.133
+"Latin America, Western, middle-income | index 1958=100",Argentina,0.275
+"Latin America, Western, middle-income | index 1958=100",Bolivia,0.228
+"Latin America, Western, middle-income | index 1958=100",Honduras,0.169
+"Latin America, Western, middle-income | index 1958=100",Venezuela,0.233
+"Latin America, Western, middle-income | index 1958=100",Canada,0.095
+"Latin America without Brazil, Western, middle-income | index 1958=100",Argentina,0.26700000000000007
+"Latin America without Brazil, Western, middle-income | index 1958=100",Bolivia,0.22700000000000004
+"Latin America without Brazil, Western, middle-income | index 1958=100",Honduras,0.17600000000000002
+"Latin America without Brazil, Western, middle-income | index 1958=100",Venezuela,0.23700000000000002
+"Latin America without Brazil, Western, middle-income | index 1958=100",Canada,0.09300000000000001
