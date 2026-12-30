@@ -1,53 +1,124 @@
 ---
 title: "How Much Can Donor Interference Explain? A Note on the Economic Effects of the Cuban Revolution"
-author: "Draft for discussion"
+author: "Working draft"
 date: "30 December 2026"
 bibliography: references.bib
 output:
-  pdf_document: {latex_engine: xelatex}
+  bookdown::pdf_document2: {latex_engine: xelatex, toc: false}
 geometry: margin=1.1in
 fontsize: 11pt
+linestretch: 1.15
 abstract: |
-  Synthetic control estimates imply that the Cuban Revolution lowered GDP per capita by 48% by 1972 and 44% by 1989. More than three quarters of the counterfactual is Brazil and Bolivia, countries that the Revolution may have affected through sugar quotas, US aid and political instability. I ask how large such interference must be to change the conclusion. The average spillover on donors is not credibly identified, so I report sharp bounds, breakdown values and a historical calibration. Explaining half of the 1972 gap requires that the Revolution raised income in all weighted donors by 32%. Recorded sugar trade and US aid justify gains that explain about 1% of the gap, and 10% under generous assumptions. The 1972 loss is robust to interference of plausible size. The 1989 loss is sensitive to the inclusion of Brazil, for reasons that go beyond interference.
+  Synthetic control estimates imply that the Cuban Revolution lowered GDP per capita by 48% by 1972 and 44% by 1989. Brazil and Bolivia form more than three quarters of the counterfactual, and the Revolution may have changed their incomes through sugar quotas, US aid, US investment and political instability. This note asks how large such interference must be to alter the conclusion. The average spillover on donors is not credibly identified in this setting, so the note reports sharp bounds, breakdown values and a historical calibration. Explaining half of the 1972 gap requires that the Revolution raised income in every weighted donor by 32%. Recorded sugar trade, aid and direct investment justify gains that explain about 2% of the gap, and 15% under assumptions chosen to be generous. A large loss by 1972 withstands interference of that size. The 1989 estimate depends on whether Brazil is a donor, an uncertainty about the counterfactual that exceeds any interference the calibration supports.
 ---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+suppressPackageStartupMessages({library(tidyverse); library(knitr); library(kableExtra)})
+T <- function(n) read_csv(paste0("../output/tables/", n, ".csv"), show_col_types = FALSE)
+RA <- function(S, ph) bk(S, 1972, ph)
+f <- function(x, d = 1) formatC(x, format = "f", digits = d, big.mark = ",")
+m <- function(x, d = 0) sub("^-", "\u2212", f(x, d))
+t11 <- T("T11_L1_bounds"); t16 <- T("T16_breakdown"); t20 <- T("T20_calibration_country"); t21 <- T("T21_calibration_aggregate"); t22 <- T("T22_negative_channel"); t23 <- T("T23_alternative_scm"); t30 <- T("T30_embargo_selected"); t33 <- T("T33_direct_investment"); t34 <- T("T34_calibration_by_channel"); t35 <- T("T35_investment_scale_check")
+bk <- function(S, y, ph, v = "s_pct_of_unexposed") t16[[v]][t16$set == S & t16$year == y & t16$share_explained == ph]
+l1 <- function(fl, y) 100 * t11$share_explained_max[startsWith(t11$floor, fl) & t11$mapping == "E5" & t11$year == y]
+ag <- function(sc, y) 100 * t21$share[t21$scenario == sc & t21$year == y]
+gn <- function(k, sc, y = 1972) 100 * t20$s[t20$country == k & t20$scenario == sc & t20$year == y]
+alt <- function(p, v) t23[[v]][t23$pool == p & t23$scale == "level"]
+cal <- T("T20_calibration_country") |> filter(year == 1972, scenario == "Generous") |> summarise(q = sum(C) / sum(w * y)) |> pull(q); gall <- 100 * cal / (1 - cal)
+ok <- t23 |> filter(fit == "comparable"); ALL <- "All positive-weight donors"
+tb <- function(x, cap, ...) kbl(x, booktabs = TRUE, linesep = "", caption = cap, ...) |> kable_styling(font_size = 9.5, latex_options = "HOLD_position")
+```
 
 # Introduction
 
-@bastos2026 estimate the income Cuba lost after 1959 with a synthetic control built from Latin American countries. The donors were not isolated from the event. The United States reassigned the Cuban sugar quota, launched the Alliance for Progress, and supported governments that faced insurgencies inspired by Cuba. The authors acknowledge this and argue, from leave-one-out and Western-pool estimates, that violations of no interference are minimal. This note supplies the missing magnitudes.
+How much poorer did the Cuban Revolution make Cuba? @bastos2026 answer with a synthetic control built from Latin American countries and find that GDP per capita was 48% below its counterfactual in 1972 and 44% below in 1989. The method requires that the comparison countries be unaffected by the event [@abadie2010; @abadie2021]. The Revolution makes this requirement demanding. The United States reassigned Cuba's sugar quota to other suppliers, launched the Alliance for Progress, and backed governments facing insurgencies that looked to Havana. All fifteen donors belong to the region where this happened.
 
-The analysis follows @alipio2026, who shows that interference shifts any linear estimator of the effect on the treated by a weighted sum of donor spillovers. Its subject differs from that of @rodriguez2026, who questions the elasticity behind the embargo's share of the loss.
+The authors discuss the problem, name Brazil and Chile as the donors most likely to be affected, and conclude from leave-one-out and Western-pool estimates that violations are minimal. Those exercises show whether the estimate moves when donors change. They leave open how large the effect on donors would have to be to matter, and whether effects of that size are historically plausible. This note addresses both questions.
+
+The answer differs by horizon. For 1972, explaining half of the gap requires income gains at least four times those that recorded sugar trade, US aid and US direct investment support under generous assumptions, whether Brazil alone or every weighted donor benefited. For 1989, the calibrated role of interference is also small, but the estimate depends heavily on the donor pool: it falls by half without Brazil and nearly vanishes without the three main sugar exporters.
+
+The note applies the framework of @alipio2026, who derives sharp bounds on the contamination that interference induces in linear estimators of the effect on the treated. Related work estimates spillovers within the synthetic control itself [@cao2019; @distefano2024; @melnychuk2024] or tests donors for validity [@oriordan2024]. @rodriguez2026 studies a different component of the original article, the elasticity used to attribute part of the loss to the embargo.
 
 # Framework
 
-Let $\delta_{jt}$ be the effect of the Revolution on income in donor $j$ and $w_j$ its weight. The estimate satisfies $\hat\tau_t=\tilde\tau_t-C_t$, with $C_t=\sum_jw_j\delta_{jt}$, where $\tilde\tau_t$ is what the same estimator would give without interference. Positive spillovers make the estimated loss too large, and negative spillovers make it too small. If unexposed donor income is at least $a_{jt}$ and spillovers are nonnegative, the sharp bounds are $0\le C_t\le\sum_jw_j(Y_{jt}-a_{jt})$. Knowing the average spillover narrows the bounds only when weights are dispersed. Here five donors carry all the weight and Brazil alone carries 52%.
+Let $\hat\tau_t=Y_{0t}-\sum_jw_jY_{jt}$ be the synthetic control estimate, with $Y_{0t}$ Cuban income and $w_j$ the weight of donor $j$. Let $\delta_{jt}$ be the effect of the Revolution on income in donor $j$. Then
+\begin{equation}
+\hat\tau_t=\tilde\tau_t-C_t,\qquad C_t=\sum_jw_j\delta_{jt},
+(\#eq:dec)
+\end{equation}
+where $\tilde\tau_t$ is the value the same estimator would take, with the same weights, had the donors been unaffected. Positive spillovers overstate the Cuban loss and negative spillovers understate it. Equation \@ref(eq:dec) concerns interference alone. Reading $\tilde\tau_t$ as the effect of the Revolution also requires that the weighted donors would have tracked Cuba in its absence.
 
-That average is also not credibly identified. There is one treated country, US policy covered the hemisphere, and quotas and aid followed political criteria related to growth. Doubly robust estimates range from $-117$ to $1{,}030$ dollars among the original donors, none distinguishable from zero in a permutation test, and are negative when donors are compared with countries outside the region.
+Suppose that donor income without the Revolution would have been at least $a_{jt}$ and that spillovers were nonnegative. The sharp bounds on contamination are
+\begin{equation}
+0\le C_t\le\sum_jw_j\,(Y_{jt}-a_{jt}).
+(\#eq:bound)
+\end{equation}
+@alipio2026 shows that knowing the average spillover across exposed donors, $\psi_t$, tightens these bounds. With equal weights it identifies $C_t$ exactly; when a few donors dominate, the bounds stay wide. Brazil carries 52% of the weight here, Bolivia 25% and Honduras 19%.
 
-# Results
+The average spillover is also hard to identify in this case. There is one treated country, US policy covered the hemisphere, and quotas and aid followed political criteria that were plausibly related to growth prospects. Doubly robust estimates for 1972 range from $-$\$117 to \$1,030 across exposure definitions in the original pool. Permutation tests distinguish none of them from zero, and the estimates turn negative when the unexposed group comes from outside Latin America. I therefore rely on \@ref(eq:bound), which needs no such estimate, and on breakdown values.
 
-**Bounds.** If every donor would have grown at least 1% a year after 1957, interference explains between 0 and 62% of the 1972 gap. If each would have grown at least at its 1935--57 rate, the maximum is 37%. These maxima attribute all growth above the floor to the Cuban Revolution.
+# How large must interference be?
 
-**Breakdown.** Table 1 reports the income gain, relative to what donors would have had without the Revolution, that explains a given share of the gap.
+**Bounds.** If every donor would have grown at least 1% a year after 1957 without the Revolution, interference explains between 0 and `r f(l1("C",1972),0)`% of the 1972 gap and between 0 and `r f(l1("C",1989),0)`% of the 1989 gap. If each would have grown at least at its own 1935--57 rate, the maxima are `r f(l1("D",1972),0)`% and `r f(l1("D",1989),0)`%. The upper limits attribute to the Cuban Revolution all donor growth above the floor, including the Brazilian expansion of 1968--73. They mark what the assumptions allow and carry no claim about likely values. Since the weights are concentrated, I report them as point estimates of the identified set and attach no confidence intervals, following the recommendation of @alipio2026.
 
-| Affected donors | 25% of gap | 50% of gap | 100% of gap |
-|:--|--:|--:|--:|
-| Brazil | 25% | 65% | 378% |
-| Bolivia | 170% | not feasible | not feasible |
-| Brazil and Bolivia | 18% | 43% | 151% |
-| All weighted donors | 14% | 32% | 93% |
+**Breakdown values.** Table \@ref(tab:bd) inverts the question. It gives the income gain caused by the Revolution, relative to what donors would have had without it, that explains a given share of the gap.
 
-Table: Required income gain in 1972
+```{r bd}
+S <- c("Brazil","Bolivia","Brazil and Bolivia", ALL)
+t16 |> filter(set %in% S, share_explained %in% c(.25,.5,1)) |> mutate(v = ifelse(feasible, f(s_pct_of_unexposed, 0), "infeasible"), k = paste(year, share_explained), set = factor(set, S)) |> select(set, k, v) |> pivot_wider(names_from = k, values_from = v) |> arrange(set) |> select(set, `1972 0.25`, `1972 0.5`, `1972 1`, `1989 0.25`, `1989 0.5`, `1989 1`) |> mutate(set = as.character(set)) |> tb("Donor income gain required to explain a share of the gap (\\% of unexposed income)", col.names = c("Affected donors","25\\%","50\\%","100\\%","25\\%","50\\%","100\\%"), align = "lrrrrrr", escape = FALSE) |> add_header_above(c(" " = 1, "1972" = 3, "1989" = 3)) |> footnote(general = "Infeasible: the required contamination exceeds the donor's entire weighted income.", threeparttable = TRUE)
+```
 
-Through Brazil alone, explaining half the gap takes 3.9 points of additional growth every year for 13 years.
+Explaining half of the 1972 gap through Brazil alone requires that the Revolution raised Brazilian income by `r f(bk("Brazil",1972,.5),0)`%, or `r f(bk("Brazil",1972,.5,"extra_annual_growth_pp"))` additional percentage points of growth in every year from 1959 to 1972. If all weighted donors benefited equally, the figure is `r f(bk(ALL,1972,.5),0)`%. Eliminating the gap requires that the Revolution nearly doubled donor income.
 
-**Calibration.** Brazil supplied 8.4% of the sugar that replaced Cuban deliveries to the United States between mid-1960 and mid-1962 [@ers74], and Bolivia exported none in 1961--63. US economic aid averaged 1.3% of 1960 GDP a year in Brazil and 9.5% in Bolivia in 1961--69. With half of the additional aid and sugar income attributed to the Revolution, half of it invested, and a 15% return, Brazil gains 0.2% and Bolivia 1.3% by 1972, and interference explains 0.9% of the gap. Attributing all aid and all added sugar revenue to the Revolution, with full investment, a 30% return and a demand multiplier of 1.5, raises these figures to 2.8%, 18% and 10%. Diverted private investment is not covered. If the Revolution instead contributed to the 1964 coups, and these lowered income by a tenth [@absher2023], the Cuban loss in 1972 would be 53%.
+# How large was it plausibly?
 
-**Donor choice.** Across donor pools with pre-1959 fit close to the original, the 1972 loss ranges from 33% to 48%. The 1989 loss ranges from 2% to 48%. It is 22% without Brazil and 3.5% without the three principal sugar exporters. Removing a donor changes the comparison as well as the contamination, so these differences do not estimate spillovers. They show that the long-run estimate depends on using a country with Brazil's growth path as the counterfactual.
+This section is a calibration. Its parameters are assumptions, and it asks what gains the recorded flows can support. For donor $j$, let $x_{jt}$ be the external flow attributed to the Revolution as a share of GDP. The flow raises income through demand, with multiplier $m$, and through the return $r$ on the capital it finances. Three channels have comparable data: sugar exports, US aid, and US direct investment. Table \@ref(tab:par) lists the scenarios.
 
-**Embargo.** The authors attribute 3% to 8% of the 1972 gap to the embargo. Spillovers on donor income shrink the gap and raise this share: the figure based on 1957 US trade goes from 6.5% to 10.2% if all donors gained 25%. Spillovers on donor trade lower the figure based on world trade. Neither calculation identifies how much of the Revolution's effect the embargo mediated.
+```{r par}
+tibble(a = c("Share attributed to the Revolution","Share of sugar and aid invested","Return on capital","Demand multiplier","Sugar","Aid","Direct investment"), b = c("25%","25%","10%","0","US price premium","Economic aid above 1953--60 mean","Additions to US position after 1958"), c = c("50%","50%","15%","0.5","Premium and 25% of added revenue","Economic aid above 1953--60 mean","Additions to US position after 1958"), d = c("100%","100%","30%","1.5","All revenue from added exports","All economic and military aid","As before; no pre-1959 position in Bolivia and Honduras")) |> mutate(across(everything(), ~ gsub("%", "\\\\%", .x))) |> tb("Calibration scenarios", col.names = c("","Conservative","Central","Generous"), escape = FALSE) |> column_spec(1, width = "3.9cm") |> column_spec(2:4, width = "3.3cm")
+```
+
+*Sugar.* Brazil supplied 8.4% of the sugar that replaced Cuban deliveries to the United States between mid-1960 and mid-1962 [@ers74]. Bolivia exported none in 1961--63. The largest gains went to Mexico, Peru and the Dominican Republic, which have zero weight or are outside the donor pool.
+
+*Aid.* US economic aid averaged 1.3% of 1960 GDP a year in Brazil and 9.5% in Bolivia in 1961--69. Bolivia was already a large recipient before 1959.
+
+*Direct investment.* The US direct investment position in Brazil rose from \$795 million at the end of 1958 to \$2,180 million at the end of 1972 [@bea1950]. The generous scenario credits the Revolution with every dollar of the increase. The Cuban position gives a sense of scale. It stood at \$956 million in 1960 [@statab1964]. Growing at the regional rate, it would have reached about \$1.6 billion in 1972. Spread over the region in proportion to 1960 positions, that amount gives Brazil \$`r f(t35$value[4],0)` million, or `r f(t35$value[5])`% of its 1972 GDP. The stock credited to Brazil in the generous scenario is `r f(100*t33$stock[t33$country=="Brazil"&t33$year==1972&t33$scenario=="Generous"])`% of GDP, more than the whole counterfactual Cuban position (`r f(t35$value[6])`%).
+
+```{r cal}
+a <- t20 |> filter(year == 1972, country %in% c("Brazil","Bolivia","Honduras")) |> transmute(country, scenario, v = f(100 * s)); ch <- t34 |> filter(year == 1972) |> transmute(country = recode(channel, sugar = "Sugar", aid = "Aid", investment = "Direct investment"), scenario, v = f(100 * share)); tt <- t21 |> filter(year %in% c(1972, 1989)) |> transmute(country = paste0("All channels, ", year), scenario, v = f(100 * share))
+bind_rows(a |> mutate(country = factor(country, c("Brazil","Bolivia","Honduras"))) |> arrange(country) |> mutate(country = as.character(country)), ch |> arrange(match(country, c("Sugar","Aid","Direct investment"))), tt) |> pivot_wider(names_from = scenario, values_from = v) |> select(country, Conservative, Central, Generous) |> tb("Calibrated donor gains and share of the gap explained", col.names = c("","Conservative","Central","Generous"), align = "lrrr") |> pack_rows("Income gain by 1972 (% of unexposed income)", 1, 3) |> pack_rows("Share of gap explained (%), 1972 by channel", 4, 6) |> pack_rows("Share of gap explained (%), total", 7, 8) |> footnote(general = "Channels are computed one at a time. Their joint effect is slightly below their sum.", threeparttable = TRUE)
+```
+
+Table \@ref(tab:cal) reports the results. In the central scenario Brazil gains `r f(gn("Brazil","Central"))`% and Bolivia `r f(gn("Bolivia","Central"))`% by 1972, and interference explains `r f(ag("Central",1972))`% of the gap. In the generous scenario the gains are `r f(gn("Brazil","Generous"))`% and `r f(gn("Bolivia","Generous"),0)`%, and the share is `r f(ag("Generous",1972),0)`%. The adjusted loss is then `r f(-t21$adjusted_pct[t21$scenario=="Generous"&t21$year==1972],0)`% in 1972. Explaining a quarter of the gap through Brazil alone would take about `r f(bk("Brazil",1972,.25)/gn("Brazil","Generous"),0)` times the generous gain. If every weighted donor gained in the same proportion, it would take `r f(RA(ALL,.25)/gall)` times the generous average, and half of the gap would take `r f(RA(ALL,.5)/gall)` times. Figure \@ref(fig:cmp) sets calibrated and required gains side by side.
+
+```{r cmp, fig.cap="Calibrated and required donor income gains, 1972.", out.width="100%"}
+include_graphics("../output/figures/fig08_plausible_required.pdf")
+```
+
+The calibration leaves out investment from other countries, tourism, migration and policy changes that the Revolution may have induced. It also leaves out the opposite sign. If the Revolution contributed to the 1964 coups in Brazil and Bolivia, and these lowered income by about a tenth, as @absher2023 estimate for US-sponsored regime changes in the region, the Cuban loss in 1972 would be `r f(-t22$adjusted_pct[t22$year==1972],0)`%, above the original estimate.
+
+# The choice of donors
+
+Table \@ref(tab:pools) reports the effect under alternative pools. Across all pools whose pre-1959 fit is comparable to the original, the 1972 loss lies between `r f(-max(ok$pct_1972),0)`% and `r f(-min(ok$pct_1972),0)`%. The 1989 loss lies between `r f(-max(ok$pct_1989),0)`% and `r f(-min(ok$pct_1989),0)`%.
+
+```{r pools}
+P <- c("Original pool" = "Original pool","Drop Bolivia" = "Without Bolivia","Drop Brazil" = "Without Brazil","Drop Brazil, Bolivia" = "Without Brazil and Bolivia","Drop principal sugar exporters (E1)" = "Without Brazil, Mexico and Peru (main sugar exporters)","Latin America, Western, middle-income" = "Latin American, Western and middle-income")
+t23 |> filter(scale == "level", pool %in% names(P)) |> arrange(match(pool, names(P))) |> transmute(P[pool], n_donors, f(rmspe_pct_of_pre_mean), m(pct_1972), m(pct_1989)) |> tb("Effect of the Revolution under alternative donor pools (\\% of synthetic income)", col.names = c("Donor pool","Donors","RMSPE (\\%)","1972","1989"), align = "lrrrr", escape = FALSE) |> footnote(general = "RMSPE: pre-1959 root mean squared prediction error, relative to mean Cuban income in that period.", threeparttable = TRUE)
+```
+
+Removing a donor changes the comparison as well as the contamination, so differences across rows are not estimates of spillovers. They show what each estimate rests on. The long-run estimate rests on Brazil's growth path standing in for Cuba's. Brazil grew quickly until 1980, while the donors that replace it stagnated or went through civil war and debt crises in the 1980s. Which path Cuba would have followed is a question about the counterfactual that interference bounds do not settle.
+
+# The embargo share
+
+@bastos2026 attribute 3% to 8% of the 1972 gap to the US embargo. Donor spillovers enter this calculation twice. Gains in donor income inflate the total gap and so lower the embargo's share: the figure based on Cuba's 1957 trade with the United States rises from 6.5% to `r f(t30$share_C2[t30$s_trade==0&t30$s_gdp==.25])`% if all donors gained 25%. Gains in donor trade inflate the measured trade loss and so raise the share based on world trade. With the income gains calibrated above, the first share rises by about one percentage point at most. Neither correction identifies how much of the Revolution's effect the embargo mediated, and the elasticity debated by @rodriguez2026 is a separate source of uncertainty.
 
 # Conclusion
 
-Interference of historically documented size leaves the 1972 result standing. The conclusion that Cuba was far below its counterfactual a decade after the Revolution does not require isolated donors. Statements about 1989 call for more caution, because they rest on the choice of comparison countries.
+The Cuban Revolution probably affected the countries used to measure its effect. The data cannot say by how much, but they can say how much would be needed. For 1972, explaining half of the estimated loss takes donor gains at least four times those that recorded sugar, aid and investment flows support under generous assumptions. The finding of a large loss by 1972 can therefore be maintained without assuming isolated donors, although the generous calibration allows about 15% of the estimate to reflect gains elsewhere. Estimates for 1989 are best reported together with their sensitivity to the donor pool.
+
+# Data and code {-}
+
+The estimates of @bastos2026 were reproduced in R from their public replication package. Weights, synthetic paths and leave-one-out results match their stored output to rounding. Published values refer to the working paper of May 2026. Code, tables and a technical report with derivations, tests and further results are available at <https://github.com/mgaldino/cuba-interference>.
 
 # References {-}

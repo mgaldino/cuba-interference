@@ -1,4 +1,5 @@
 file,url,md5,bytes
+wb_pinksheet_annual.xlsx,https://thedocs.worldbank.org/en/doc/5d903e848db1d1b83e0ec8f744e55570-0350012021/related/CMO-Historical-Data-Annual.xlsx,6ade4d55b43ea0536651c45f6ee5451d,3132896
 mpd2023.xlsx,https://dataverse.nl/api/access/datafile/421302,fbea25205803639ae955fd2160848f32,4903804
 cow_trade4.zip,https://correlatesofwar.org/wp-content/uploads/COW_Trade_4.0.zip,6ceb0f10e31c8f525c3a9b95cd0cb573,12383657
 ucdp_acd.zip,https://ucdp.uu.se/downloads/ucdpprio/ucdp-prio-acd-241-csv.zip,65076b40873615e491037de222667c36,47767

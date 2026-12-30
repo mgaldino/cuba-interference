@@ -20,6 +20,7 @@
 - E4 and E5h use post-1959 data for lack of earlier sources. E5h is descriptive.
 - E1, E3 and similar mappings leave most weight unexposed, so the main bounds use E5 (all donors), the choice that is safe against missing an exposed donor.
 - An inclusive synthetic control was added as an extreme-case check.
+- The direct investment channel was added after the results for sugar and aid were known. Its rule and parameters were fixed before its effect was computed, and reuse the three existing scenarios. Sugar and aid alone explain 0.1, 0.9 and 10.4% of the 1972 gap (conservative, central, generous); with direct investment, 0.3, 1.8 and 15.2%.
 
 ## Unresolved assumptions
 - Floor on unexposed donor income (varied in four ways).
@@ -28,7 +29,7 @@
 - Comparisons with "published" values use the working paper of May 2026.
 
 ## Remaining opportunities
-- Private investment diverted from Cuba to other Latin American countries.
+- Private investment from countries other than the United States.
 - Country-year US sugar imports from Senate or USDA quota reports.
 - Joint inference for the synthetic control and the spillover bounds.
 - Ask Alipio-Correa for the supplement, the code and his companion project on synthetic control under interference.

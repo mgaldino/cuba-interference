@@ -11,7 +11,7 @@ How much of the estimated effect in Bastos, Geloso and Bologna Pavlik (JDE 2026)
 | Research log | `docs/research_log.md` |
 | Exposure protocol | `docs/exposure_protocol.md` |
 
-`R/01`-`R/10` run in order; `R/bounds_functions.R` holds the method; `tests/` checks it against linear programming, brute force and the authors' stored results. Tables are in `output/tables` (T01-T32) and figures in `output/figures`.
+`R/01`-`R/10` run in order; `R/bounds_functions.R` holds the method; `tests/` checks it against linear programming, brute force and the authors' stored results. Tables are in `output/tables` (T01-T35) and figures in `output/figures`.
 
 **Third-party material is not included.** `R/01_download.R` fetches the external data (`data/external/PROVENANCE.md`) and the replication package from its authors' repository, https://github.com/jpmvbastos/cuba-forsaken-road, pinned to one commit. The papers discussed are cited in `paper/references.bib`.
 
